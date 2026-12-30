@@ -71,6 +71,13 @@ alter table public.order_items enable row level security;
 alter table public.product_reviews enable row level security;
 alter table public.store_settings enable row level security;
 
+-- Storefront configuration is public; admin writes go through the authenticated Vercel API.
+grant select on public.store_settings to anon, authenticated;
+drop policy if exists "public reads storefront configuration" on public.store_settings;
+create policy "public reads storefront configuration" on public.store_settings for select to anon, authenticated using (
+ key in ('clothyfitAnnouncement','clothyfitCategories','clothyfitContact','clothyfitRto') or key like 'clothyfitProduct:%'
+);
+
 -- Public storefront reads published catalogue, stock and approved reviews.
 create policy "public reads active categories" on public.categories for select using(active);
 create policy "public reads active products" on public.products for select using(active);

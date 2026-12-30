@@ -35,13 +35,15 @@ Keep the following scope for the backend step; the current admin page is only a 
 For signed-in users, wishlist and cart events can link to the customer profile. Guest activity should use an anonymous session until the visitor signs in or checks out. Do not store passwords or payment card details in admin activity views.
 
 
-## Supabase backend starter
+## Supabase setup
 
-This project now includes `supabase/schema.sql`, `supabase-config.example.js`, and `supabase-client.js`. It is not connected to a live Supabase project yet. Create a Supabase project, run the SQL in its SQL Editor, copy the example config to `supabase-config.js`, and add your project URL plus the public anon key. Keep service-role/payment/SMS secrets server-side in Edge Function secrets. The frontend currently keeps cart/profile/order preview data in the browser; replacing those preview stores with authenticated database calls and adding trusted checkout/OTP Edge Functions is the next integration step. Admin panel is still a local preview and is not protected by Supabase Auth yet.
+The Vercel API reads `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and server-only `SUPABASE_SECRET_KEY`. The publishable key is returned to the browser by `/api/supabase-config`; the secret key is only used by the authenticated `/api/admin-store` route. Do not add the secret key to browser code or commit real `.env` values.
 
-`supabase/schema.sql` creates catalogue, media, size-level inventory, profile, wishlist, cart, orders, order items, reviews and store settings with RLS. It expects an admin `app_metadata.role = admin` claim set from a trusted server.
+Run `supabase/schema.sql` in the Supabase SQL Editor. If you already ran the earlier schema, run `supabase/finalfit-store-settings-access.sql` too. The storefront checks that the `products` table is reachable. Admin changes to announcement, categories, contact, RTO and product text/settings are stored in `store_settings`. Customer profiles, cart/wishlist events, orders, product media uploads and payment records are not yet wired to Supabase; they remain preview/browser data until those flows are integrated.
+
+For local static preview, copy `supabase-config.example.js` to `supabase-config.js` and fill only the project URL and publishable key. `.env.example` documents the Vercel variable names; it contains placeholders only.
 
 
 ## Vercel admin access
 
-`vercel.json` names the planned Vercel project `finalfit` and maps `/finalfitadmin` to the admin page. The admin UI is gated by a Vercel Node function at `api/admin-auth.js`; configure `FINALFIT_ADMIN_USERNAME`, `FINALFIT_ADMIN_PASSWORD`, and a random `FINALFIT_ADMIN_SESSION_SECRET` in Vercel Project Settings before production deployment. The login cookie is HttpOnly, Secure, and SameSite=Strict. Local `file://` and localhost previews bypass this login so the owner can review the frontend locally.
+`vercel.json` maps `/finalfitadmin` to the admin page. The admin UI is gated by `api/admin-auth.js` with username and password; SMS OTP turns on when `FINALFIT_ADMIN_SMS_OTP_ENABLED=true`. Then add `MSG91_AUTHKEY`, `MSG91_TEMPLATE_ID`, and at least one of `FINALFIT_ADMIN_PHONE_1` / `FINALFIT_ADMIN_PHONE_2` in Vercel Project Settings. The MSG91 OTP template must contain `##OTP##`; phone values should include the country calling code. Admin sessions use HttpOnly, Secure, SameSite=Strict cookies. Local `file://` and localhost previews bypass the production login.
