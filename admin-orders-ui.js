@@ -23,9 +23,38 @@
       const phone = String(customer.mobile || "").replace(/\D/g, "");
       const waPhone = phone.length === 10 ? `91${phone}` : phone;
       const fullName = `${customer.first || ""} ${customer.last || ""}`.trim() || "Guest customer";
-      return `<article class="admin-customer-card"><div class="admin-customer-top"><div><p class="eyebrow dark-eyebrow">CUSTOMER</p><h3>${escape(fullName)}</h3></div><a class="customer-whatsapp" href="https://wa.me/${escape(waPhone)}?text=${encodeURIComponent("Hi, this is ClothyFit. We are confirming your order.")}" target="_blank" rel="noopener" ${phone ? "" : "hidden"}>WhatsApp ↗</a></div><div class="admin-customer-details"><span><b>Mobile</b>${escape(customer.mobile || "—")}</span><span><b>Email</b>${escape(customer.email || "—")}</span><span><b>Address</b>${escape(customer.address || "—")}</span><span><b>PIN / State</b>${escape(customer.pin || "—")} · ${escape(customer.state || "—")}</span></div><details><summary>Edit customer details</summary><form class="admin-customer-edit" data-guest-id="${escape(customer.guest_id)}"><label>First name<input name="first" value="${escape(customer.first)}" required></label><label>Last name<input name="last" value="${escape(customer.last)}" required></label><label>Mobile<input name="mobile" value="${escape(customer.mobile)}" inputmode="numeric" maxlength="10" required></label><label>Email<input name="email" value="${escape(customer.email)}" type="email"></label><label class="wide">Address<input name="address" value="${escape(customer.address)}" required></label><label>PIN<input name="pin" value="${escape(customer.pin)}" inputmode="numeric" maxlength="6" required></label><label>State<input name="state" value="${escape(customer.state)}" required></label><button class="save-button" type="submit">Save customer ↗</button><span class="save-status" role="status"></span></form></details></article>`;
-    }).join("") : '<p class="category-admin-note">No customer profiles saved yet. A guest profile is created when an order is placed.</p>';
-    $("adminActivity").innerHTML = data.activity.length ? data.activity.slice(0, 60).map((item) => `<p>${new Date(item.created_at).toLocaleString()} · ${escape(item.action)} · ${escape(item.product_name)}${item.size ? ` · ${escape(item.size)}` : ""}${Number(item.quantity) > 1 ? ` ×${Number(item.quantity)}` : ""}</p>`).join("") : '<p>No Supabase activity yet.</p>';
+      const byProduct = new Map();
+      data.activity.filter((item) => item.guest_id === customer.guest_id).forEach((item) => {
+        const row = byProduct.get(item.product_id) || { name: item.product_name, cart: 0, wishlist: 0 };
+        if (item.action === "Added to cart") row.cart += Number(item.quantity || 1);
+        if (item.action === "Added to wishlist") row.wishlist += 1;
+        if (item.action === "Removed from wishlist") row.wishlist = Math.max(0, row.wishlist - 1);
+        byProduct.set(item.product_id, row);
+      });
+      const activityCards = [...byProduct.entries()].map(([id, row]) => {
+        const photo = window.clothyfitCatalog?.products.find((product) => product.id === id)?.image || "assets/demo-streetwear-fit.jpg";
+        return `<div class="admin-customer-activity-item"><img src="${escape(photo)}" alt="${escape(row.name)}"><span>${escape(row.name)}<small>Cart ${row.cart} · Wishlist ${row.wishlist}</small></span></div>`;
+      }).join("");
+      return `<article class="admin-customer-card"><div class="admin-customer-top"><div><p class="eyebrow dark-eyebrow">CUSTOMER</p><h3>${escape(fullName)}</h3></div><a class="customer-whatsapp" href="https://wa.me/${escape(waPhone)}?text=${encodeURIComponent("Hi, this is ClothyFit. We are confirming your order.")}" target="_blank" rel="noopener" ${phone ? "" : "hidden"}>WhatsApp ↗</a></div><div class="admin-customer-details"><span><b>Mobile</b>${escape(customer.mobile || "—")}</span><span><b>Email</b>${escape(customer.email || "—")}</span><span><b>Address</b>${escape(customer.address || "—")}</span><span><b>PIN / State</b>${escape(customer.pin || "—")} · ${escape(customer.state || "—")}</span></div>${activityCards ? `<div class="admin-customer-activity"><b>Cart & wishlist activity</b><div>${activityCards}</div></div>` : ""}<details><summary>Edit customer details</summary><form class="admin-customer-edit" data-guest-id="${escape(customer.guest_id)}"><label>First name<input name="first" value="${escape(customer.first)}" required></label><label>Last name<input name="last" value="${escape(customer.last)}" required></label><label>Mobile<input name="mobile" value="${escape(customer.mobile)}" inputmode="numeric" maxlength="10" required></label><label>Email<input name="email" value="${escape(customer.email)}" type="email"></label><label class="wide">Address<input name="address" value="${escape(customer.address)}" required></label><label>PIN<input name="pin" value="${escape(customer.pin)}" inputmode="numeric" maxlength="6" required></label><label>State<input name="state" value="${escape(customer.state)}" required></label><button class="save-button" type="submit">Save customer ↗</button><span class="save-status" role="status"></span></form></details></article>`;
+    }).join("") : '<p class="category-admin-note">No saved profiles yet. A customer record appears when a guest saves their profile or places a COD order. Anonymous cart/wishlist actions are listed below by product.</p>';
+    const engagement = new Map();
+    data.activity.forEach((item) => {
+      const key = item.product_id || item.product_name;
+      const row = engagement.get(key) || { id: item.product_id, name: item.product_name, carts: 0, wishes: 0, guests: new Set(), latest: item.created_at };
+      row.guests.add(item.guest_id);
+      row.latest = row.latest > item.created_at ? row.latest : item.created_at;
+      if (item.action === "Added to cart") row.carts += Number(item.quantity || 1);
+      if (item.action === "Added to wishlist") row.wishes += 1;
+      if (item.action === "Removed from wishlist") row.wishes = Math.max(0, row.wishes - 1);
+      engagement.set(key, row);
+    });
+    const productRows = [...engagement.values()].sort((a, b) => b.carts + b.wishes - (a.carts + a.wishes));
+    const catalog = window.clothyfitCatalog?.products || [];
+    $("adminActivity").innerHTML = productRows.length ? `<div class="admin-engagement-grid">${productRows.map((row) => {
+      const product = catalog.find((item) => item.id === row.id || item.name === row.name);
+      const image = product?.image || "assets/demo-streetwear-fit.jpg";
+      return `<article class="admin-engagement-card"><img src="${escape(image)}" alt="${escape(row.name)}"><div><h3>${escape(row.name)}</h3><p><b>${row.carts}</b> cart adds · <b>${row.wishes}</b> saved wishlist · <b>${row.guests.size}</b> guest${row.guests.size === 1 ? "" : "s"}</p><small>Last action ${new Date(row.latest).toLocaleString()}</small></div></article>`;
+    }).join("")}</div><details class="admin-activity-log"><summary>Recent guest activity (${data.activity.length})</summary>${data.activity.slice(0, 60).map((item) => `<p><code>${escape(String(item.guest_id || "guest").slice(0, 8))}</code> · ${new Date(item.created_at).toLocaleString()} · ${escape(item.action)} · ${escape(item.product_name)}${item.size ? ` · ${escape(item.size)}` : ""}${Number(item.quantity) > 1 ? ` ×${Number(item.quantity)}` : ""}</p>`).join("")}</details>` : '<p>No Supabase activity yet.</p>';
     $("adminOrders").innerHTML = data.orders.length ? data.orders.map((order) => {
       const customer = order.customer_snapshot || {};
       const phone = String(customer.mobile || "").replace(/\D/g, ""), waPhone = phone.length === 10 ? `91${phone}` : phone;
