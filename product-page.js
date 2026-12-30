@@ -9,6 +9,7 @@
   const id = new URLSearchParams(location.search).get("id") || "street-tee";
   let custom={};try{custom=JSON.parse(localStorage.getItem(`clothyfitProduct:${id}`)||"{}")}catch{}
   let product = { ...catalog[id], ...custom };
+  if(/^https?:/i.test(String(custom.image||"")))product.image=catalog[id]?.image||product.image;
   if (!product.name) product = catalog["street-tee"];
   const set = (selector, value) => { const el=document.querySelector(selector); if(el && value!==undefined) el.textContent=value; };
   const money=value=>{const number=Number(String(value??"").replace(/[^\d.]/g,""));return Number.isFinite(number)?`₹${number.toLocaleString("en-IN")}`:value}; set("#productTitle",product.name); set("#productPrice",money(product.price)); set("#productMrp",money(product.mrp)); set("#productDiscount",String(product.discount).includes("%")?product.discount:`−${product.discount}%`); set("#productSummary",product.description);
