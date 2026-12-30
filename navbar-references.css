@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#f3f3ef;color:#171717;font-family:"DM Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.page{width:min(100% - 40px,1240px);margin:42px auto 70px}
+.eyebrow{font:800 10px/1.3 "Space Grotesk",Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#77796f;margin:0 0 10px}
+h1{font:700 clamp(35px,5vw,58px)/.98 "Space Grotesk",Arial,sans-serif;letter-spacing:-.075em;margin:0}
+.lede{max-width:680px;margin:13px 0 32px;color:#676960;font-size:13px;line-height:1.7}
+.option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.option{background:#fff;border:1px solid #deded8;border-radius:10px;overflow:hidden;box-shadow:0 9px 26px #10110c08}
+.option-head{display:flex;justify-content:space-between;align-items:start;padding:19px 19px 16px}
+.option-number{font:700 10px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:.12em;color:#8b8c84}
+.option h2{font:700 19px/1.1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.04em;margin:0}
+.option-head p{margin:5px 0 0;color:#77796f;font-size:10px}
+.recommended{padding:5px 8px;border-radius:30px;background:#e8f4b7;color:#536400;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.preview{height:210px;display:flex;flex-direction:column;overflow:hidden}
+.promo{min-height:30px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:8px;font-weight:650;letter-spacing:.035em}
+.promo b{font:800 8px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:.12em}
+.promo a{font-size:8px;font-weight:800;letter-spacing:.08em;white-space:nowrap}
+.nav{height:66px;display:grid;grid-template-columns:72px 1fr 50px;align-items:center;padding:0 10px}
+.nav a,.nav a:visited{color:inherit}
+.logo{font:700 14px/1 "Space Grotesk",Arial,sans-serif;letter-spacing:-.065em;white-space:nowrap}
+.logo i{font-style:normal}
+.links{display:flex;justify-content:center;gap:5px;white-space:nowrap}
+.links a,.actions{font-size:6px;font-weight:750;text-transform:uppercase;letter-spacing:.025em}
+.actions{display:flex;justify-content:flex-end;align-items:center;gap:4px;white-space:nowrap}
+.pill{padding:5px;font-size:5px;font-weight:800}
+.hero{flex:1;display:flex;align-items:center;padding:17px 22px}
+.hero-copy{max-width:66%}
+.hero-copy small{display:block;font:800 7px/1.4 "Space Grotesk",Arial,sans-serif;letter-spacing:.13em}
+.hero-copy strong{display:block;margin-top:7px;font:700 27px/.9 "Space Grotesk",Arial,sans-serif;letter-spacing:-.08em}
+.hero-copy em{font-style:normal}
+.swatches{display:flex;gap:6px;padding:14px 19px 1px}
+.swatches i{width:15px;height:15px;border-radius:50%;border:1px solid #00000012}
+.option-detail{padding:14px 19px 18px}
+.option-detail p{margin:0;color:#66685f;font-size:10px;line-height:1.6}
+.option-detail strong{color:#1d1e19}
+.option-detail .color-label{margin-top:7px;font-size:9px;color:#77796f}
+.mobile-reference{display:none}
+.footer-note{margin-top:21px;padding:16px 19px;background:#e9eae2;border-radius:8px;color:#56584e;font-size:11px;line-height:1.6}
+.footer-note b{color:#20211c}
+.option-a .promo{background:#111;color:#f8f8f4}
+.option-a .promo b,.option-a .promo a{color:#d7ff3f}
+.option-a .nav{background:#f8f8f5;color:#171717;border-bottom:1px solid #e6e6df}
+.option-a .logo i{color:#9cbc12}
+.option-a .links a:first-child{color:#657d00;border-bottom:2px solid #d7ff3f;padding-bottom:6px}
+.option-a .hero{background:#20211d;color:#f6f6f2}
+.option-a .hero-copy em{color:#d7ff3f}
+.option-a .hero:after{content:"";width:29%;height:100%;margin-left:auto;background:linear-gradient(135deg,transparent 0 25%,#d7ff3f 25% 32%,transparent 32% 45%,#30332b 45% 100%);opacity:.85}
+.option-a .pill{background:#111;color:#d7ff3f;border-radius:4px}
+.option-b .promo{background:#d7ff3f;color:#151515}
+.option-b .promo b,.option-b .promo a{color:#111}
+.option-b .nav{background:#fff;color:#111;border-bottom:1px solid #e4e4df}
+.option-b .links a:first-child{border-bottom:2px solid #8dad11;padding-bottom:6px}
+.option-b .logo i{color:#8dad11}
+.option-b .hero{background:#eeeee9;color:#161714}
+.option-b .hero-copy em{color:#758d05}
+.option-b .hero:after{content:"";width:30%;height:100%;margin-left:auto;background:radial-gradient(ellipse at 70% 45%,#a5ad8d 0 22%,transparent 22.5%),linear-gradient(145deg,#d9dacf,#bfc3b5);clip-path:polygon(25% 0,75% 0,100% 23%,80% 100%,20% 100%,0 23%)}
+.option-b .pill{background:#171717;color:#fff;border-radius:20px}
+.option-c .promo{background:#252621;color:#fff}
+.option-c .promo b,.option-c .promo a{color:#ff873e}
+.option-c .nav{background:#1c1d19;color:#f5f5f1;border-bottom:1px solid #3c3d37}
+.option-c .links a:first-child{color:#ff873e;border-bottom:2px solid #ff873e;padding-bottom:6px}
+.option-c .logo i{color:#ff873e}
+.option-c .hero{background:#dddcd4;color:#181916}
+.option-c .hero-copy em{color:#e15d20}
+.option-c .hero:after{content:"";width:30%;height:100%;margin-left:auto;background:repeating-linear-gradient(135deg,#ff873e 0 13px,#181916 13px 25px);clip-path:polygon(40% 0,100% 0,100% 100%,0 100%)}
+.option-c .pill{background:#ff873e;color:#171717;border-radius:2px}
+@media(max-width:760px){.option-grid{grid-template-columns:1fr 1fr}.option:last-child{grid-column:1/-1;max-width:calc(50% - 9px)}}
+@media(max-width:620px){.page{width:min(100% - 28px,480px);margin:28px auto 45px}.lede{margin-bottom:22px}.option-grid{grid-template-columns:1fr;gap:13px}.option:last-child{grid-column:auto;max-width:none}.preview{height:190px}.option-head{padding:15px 15px 12px}.nav{padding:0 12px;height:59px}.links{display:none}.mobile-reference{display:flex;justify-content:flex-end;align-items:center;gap:7px}.actions{gap:8px}.nav{grid-template-columns:1fr auto}.nav>.actions{display:none}.mobile-reference .bag{font-size:8px;font-weight:800;text-transform:uppercase}.mobile-reference .hamburger{width:27px;height:27px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-size:13px}.hero{padding:15px 16px}.hero-copy{max-width:72%}.hero-copy strong{font-size:25px}.hero-copy small{font-size:6px}.swatches{padding:11px 15px 0}.option-detail{padding:11px 15px 15px}.footer-note{font-size:10px}}
