@@ -1,4 +1,4 @@
-# ClothyFit frontend preview
+# finalfit — ClothyFit storefront
 
 This is the new frontend prototype, separate from the existing Flask storefront.
 
